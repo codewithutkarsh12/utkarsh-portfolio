@@ -1,3 +1,6 @@
+Local Chromium regression verification — 2026-12-01
+Repository layout corrected; index.html, test_browser.py and vercel.json at root.
+
 test_canvas_and_scroll (test_browser.PortfolioTests.test_canvas_and_scroll) ... ok
 test_contact_update (test_browser.PortfolioTests.test_contact_update) ... ok
 test_credentials_and_resume (test_browser.PortfolioTests.test_credentials_and_resume) ... ok
@@ -13,6 +16,8 @@ test_sections_and_links (test_browser.PortfolioTests.test_sections_and_links) ..
 test_static_security_and_headers (test_browser.PortfolioTests.test_static_security_and_headers) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 8.499s
+Ran 13 tests in 9.176s
 
 OK
+
+Scope: local set_content tests and static CSP hash validation; hosted behavior checked separately.
