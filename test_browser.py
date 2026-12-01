@@ -1,6 +1,6 @@
 import pathlib, unittest, os, hashlib, base64, re, json
 from playwright.sync_api import sync_playwright
-ROOT=pathlib.Path(__file__).resolve().parents[1]/'public'
+ROOT=pathlib.Path(__file__).resolve().parent
 class PortfolioTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
@@ -30,7 +30,7 @@ class PortfolioTests(unittest.TestCase):
  def test_canvas_and_scroll(self):
   p=self.page(); p.set_content((ROOT/'index.html').read_text()); p.wait_for_timeout(300); self.assertGreater(p.locator('canvas').evaluate('(c)=>c.width'),0); p.evaluate('window.scrollTo(0,document.body.scrollHeight)'); p.wait_for_timeout(500); self.assertGreater(float(p.locator('#progress').evaluate('(e)=>e.style.width.replace("%", "")')),50)
  def test_static_security_and_headers(self):
-  source=(ROOT/'index.html').read_text(); config=json.loads((ROOT.parent/'vercel.json').read_text()); headers={x['key']:x['value'] for x in config['headers'][0]['headers']}; csp=headers['Content-Security-Policy']
+  source=(ROOT/'index.html').read_text(); config=json.loads((ROOT/'vercel.json').read_text()); headers={x['key']:x['value'] for x in config['headers'][0]['headers']}; csp=headers['Content-Security-Policy']
   for tag in ['style','script']:
    payload=re.search(r'<'+tag+r'>(.*?)</'+tag+r'>',source,re.S)[1]; digest='sha256-'+base64.b64encode(hashlib.sha256(payload.encode()).digest()).decode(); self.assertIn(digest,csp)
   self.assertIn("connect-src 'none'",csp); self.assertNotIn('unsafe-inline',csp); self.assertEqual(headers['X-Content-Type-Options'],'nosniff'); self.assertNotRegex(source,r'<script[^>]+src='); self.assertNotRegex(source,r'\b(?:eval|fetch)\s*\(')
