@@ -1,48 +1,27 @@
-# Utkarsh Bhosale — Portfolio V2.1
+# Utkarsh Bhosale — Portfolio V3.5
 
-Personal portfolio for a BCA student exploring software engineering and applied AI in Pune, India.
+Personal portfolio for a BCA student at NMIET, Pune, exploring software engineering and applied AI.
 
-## Projects
-- [AUTO Orchestrator](https://github.com/codewithutkarsh12/auto-orchestrator) — Python orchestration reference implementation.
-- [CampusResolve AI](https://github.com/codewithutkarsh12/campusresolve-ai) — campus incident workflow prototype.
-- [RepRise](https://github.com/codewithutkarsh12/DAILY-ONE-PUSHUP-INCREASE-) — native Android habit tracker.
+## Portfolio sections
+
+Home, About Me, Technical Skills, Projects, Case Studies, Open Source Evidence, Engineering Journey, Education, Credentials, Engineering Notes, Portfolio Guide and Contact. Includes the original EY/Microsoft AI Skills Passport certificate image, an enlarge dialog, embedded résumé and project evidence cards.
 
 ## Run locally
 
-Open `index.html` directly, or run from the repository root:
+Open index.html directly or run `python -m http.server 8000` at the repository root. No Node dependencies. The static Vercel build copies index.html to dist.
 
-```sh
-python -m http.server 8000
-```
+## Verification
 
-Visit http://localhost:8000. No Node packages or frontend framework required. The résumé is embedded as a PDF; contact email opens the visitor's mail client.
+Run `python -m unittest test_browser test_release -v` with Python, Playwright and Chromium installed. CHROMIUM may override the executable path. QA-results.txt records 20 passing local browser tests, including certificate rendering, visibility without scroll animation, five responsive widths, motion, local guide and recruiter email draft. Browser tests use local HTML; release tests apply a CSP meta tag rather than navigating to the production server. Recompute the CSP hashes in vercel.json when changing inline CSS or JS.
 
-## Repository layout
+## Evidence and limitations
 
-| File | Purpose |
-| --- | --- |
-| index.html | Self-contained HTML, CSS, JavaScript, canvas motion and résumé |
-| test_browser.py | Playwright browser regression suite |
-| QA-results.txt | Recorded local browser test results |
-| vercel.json | Static build and HTTP security headers |
-
-## Test
-
-With Python, Playwright and Chromium installed, run:
-
-```sh
-python -m unittest test_browser -v
-```
-
-Set the CHROMIUM environment variable if the Chromium executable is not at /usr/bin/chromium. On December 1, 2026, all 13 tests passed locally using the corrected repository layout, including responsive widths, navigation, motion, contact links and CSP hashes. Hosted behavior and third-party links require separate verification.
-
-## Deploy on Vercel
-
-Import this GitHub repository, select the Other framework preset, and use the root directory. The versioned vercel.json builds only index.html into dist and sets security headers. No environment variables or dependencies are required. Recompute CSP hashes whenever inline CSS or JavaScript changes.
-
-## Limitations
-
-LinkedIn URL is a candidate awaiting owner confirmation. AI Skills Passport certificate was reviewed; independent issuer validation remains pending. Project illustrations are conceptual rather than product screenshots. No analytics, contact backend, or formal employment claims. The portfolio uses a monogram instead of an unapproved profile photo.
+- Project stacks are separate from personal proficiency; learning areas are marked.
+- GitHub evidence images are profile project cards, not application screenshots; activity is a dated snapshot.
+- Certificate image was recovered from the previously reviewed portfolio and checked against the original document; independent issuer validation remains pending.
+- LinkedIn link ownership has not been independently verified.
+- Engineering notes are drafts. The portfolio guide is rule-based, not a hosted LLM. Recruiter form prepares a mailto draft locally; it does not transmit or store data.
+- No unapproved portrait or phone number, no analytics or contact backend.
 
 ## Contact
 

@@ -26,7 +26,7 @@ class PortfolioTests(unittest.TestCase):
  def test_motion_and_reduced_motion(self):
   p=self.page(); p.set_content((ROOT/'index.html').read_text()); b=p.locator('#motion'); b.click(); self.assertEqual(b.get_attribute('aria-pressed'),'true'); self.assertEqual(p.locator('html').get_attribute('data-motion'),'off'); b.click(); self.assertEqual(p.locator('html').get_attribute('data-motion'),'on'); q=self.page(reduced_motion='reduce'); q.set_content((ROOT/'index.html').read_text()); self.assertEqual(q.locator('html').get_attribute('data-motion'),'off')
  def test_no_script_content(self):
-  p=self.page(java_script_enabled=False); p.set_content((ROOT/'index.html').read_text()); self.assertTrue(p.get_by_text('AUTO Orchestrator',exact=True).is_visible()); self.assertTrue(p.locator('#contact').is_visible()); self.assertEqual(p.locator('.project').count(),3)
+  p=self.page(java_script_enabled=False); p.set_content((ROOT/'index.html').read_text()); self.assertTrue(p.locator('#projects').get_by_text('AUTO Orchestrator',exact=True).is_visible()); self.assertTrue(p.locator('#contact').is_visible()); self.assertEqual(p.locator('.project').count(),3)
  def test_canvas_and_scroll(self):
   p=self.page(); p.set_content((ROOT/'index.html').read_text()); p.wait_for_timeout(300); self.assertGreater(p.locator('canvas').evaluate('(c)=>c.width'),0); p.evaluate('window.scrollTo(0,document.body.scrollHeight)'); p.wait_for_timeout(500); self.assertGreater(float(p.locator('#progress').evaluate('(e)=>e.style.width.replace("%", "")')),50)
  def test_static_security_and_headers(self):

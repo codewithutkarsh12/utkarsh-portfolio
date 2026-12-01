@@ -9,7 +9,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'none'; script-src 'sha256-DEIDlr4pZbX9z4h/iKHM2AlhQvJ0E8JRcQQb2nGMjNY='; style-src 'sha256-339mVgnL7NPBsvWF9SFCC7xw4gUKPK+OF2O9a1BI5bw='; img-src data:; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"
+          "value": "default-src 'none'; script-src 'sha256-SU/iMuOXim2y8kzIvKIWRHJpEavJ4wVZBwFPH6II+4c='; style-src 'sha256-yK7zK3X+QlS212Vy/gUvbI8AEgQJuFYPmpsb/fe7qnw='; img-src data:; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"
         },
         {
           "key": "X-Content-Type-Options",

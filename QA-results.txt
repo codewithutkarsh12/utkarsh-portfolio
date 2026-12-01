@@ -1,6 +1,3 @@
-Local Chromium regression verification — 2026-12-01
-Repository layout corrected; index.html, test_browser.py and vercel.json at root.
-
 test_canvas_and_scroll (test_browser.PortfolioTests.test_canvas_and_scroll) ... ok
 test_contact_update (test_browser.PortfolioTests.test_contact_update) ... ok
 test_credentials_and_resume (test_browser.PortfolioTests.test_credentials_and_resume) ... ok
@@ -14,10 +11,17 @@ test_responsive_and_console (test_browser.PortfolioTests.test_responsive_and_con
 test_scroll_story_and_motion (test_browser.PortfolioTests.test_scroll_story_and_motion) ... ok
 test_sections_and_links (test_browser.PortfolioTests.test_sections_and_links) ... ok
 test_static_security_and_headers (test_browser.PortfolioTests.test_static_security_and_headers) ... ok
+test_certificate_preview (test_release.ReleaseTests.test_certificate_preview) ... ok
+test_evidence_images (test_release.ReleaseTests.test_evidence_images) ... ok
+test_guide_and_draft (test_release.ReleaseTests.test_guide_and_draft) ... ok
+test_http_and_browser (test_release.ReleaseTests.test_http_and_browser) ... ok
+test_no_js_and_motion (test_release.ReleaseTests.test_no_js_and_motion) ... ok
+test_restored_sections (test_release.ReleaseTests.test_restored_sections) ... ok
+test_sections_never_invisible (test_release.ReleaseTests.test_sections_never_invisible) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 9.176s
+Ran 20 tests in 21.496s
 
 OK
 
-Scope: local set_content tests and static CSP hash validation; hosted behavior checked separately.
+2026-12-01: Local Chromium tests with page.set_content; release tests apply CSP via a meta tag. Real deployment HTTP headers require independent verification. No full live browser navigation was performed.
