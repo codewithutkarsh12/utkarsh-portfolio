@@ -1,4 +1,4 @@
-# Utkarsh — Portfolio Pro Max V2
+# Utkarsh — Portfolio
 
 Separate local build. V1 preserved. No GitHub modification, push, deployment, plugin installation or paid service.
 
