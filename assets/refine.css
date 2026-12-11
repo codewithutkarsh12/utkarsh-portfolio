@@ -1,0 +1,28 @@
+/* V6.3 Cobalt Flux — light editorial surfaces and bounded motion. */
+:root{--refine-halo:#d9e5ff;--refine-shade:#edf1fa;--refine-shadow:rgba(26,46,97,.09)}
+.depth-controls button:focus-visible,.depth-controls input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.hero{background:radial-gradient(ellipse at 86% 22%,var(--refine-halo),transparent 49%)}
+.press-panel{background-image:linear-gradient(145deg,rgba(255,255,255,.09),transparent 55%);box-shadow:0 16px 50px var(--refine-shadow)}
+.project-cover,.creative-case,.depth-exhibit{box-shadow:0 12px 30px var(--refine-shadow)}
+.project-cover{background-image:linear-gradient(140deg,transparent 55%,rgba(128,128,128,.07));border-radius:8px}
+.section-head{padding-bottom:14px}
+[data-chapter-state] .section-head:after{height:2px;background:linear-gradient(90deg,var(--accent),var(--gold));opacity:.72;transform:scaleX(var(--chapter-phase,1))}
+.chapter-index a[aria-current]{background:var(--atlas-tint);border-radius:4px;color:var(--ink);text-decoration:none;box-shadow:inset 0 -2px var(--accent)}
+.depth-exhibit{border-radius:12px;background-image:radial-gradient(ellipse at 50% 40%,var(--refine-halo),transparent 75%)}
+.depth-controls{padding:12px 0 16px;display:grid;gap:8px}
+.depth-controls label,.depth-controls p{font:11px/1.5 var(--mono);color:var(--muted);margin:0}
+.depth-inputs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.depth-controls input[type=range]{flex:1;min-width:100px;min-height:44px;padding:0;accent-color:var(--accent);border:0;background:transparent}
+.depth-controls button{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:600 11px var(--mono);cursor:pointer}
+.depth-controls button[aria-pressed=true]{background:var(--accent);color:var(--atlas-on-accent);border-color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+ html[data-motion=on] body,html[data-motion=on] .top,html[data-motion=on] .press-panel,html[data-motion=on] .project-cover{transition:background-color .32s ease,color .32s ease,border-color .32s ease,box-shadow .24s ease}
+ html.js[data-motion=on] .reveal.seen{animation:flux-entry .78s cubic-bezier(.16,1,.3,1) both}
+ html.js[data-motion=on] .press-arrived{animation:flux-entry .72s cubic-bezier(.16,1,.3,1) both}
+ html.js[data-motion=on] .depth-arrived{animation:flux-entry .84s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--depth-delay,0ms)}
+ @media(hover:hover) and (pointer:fine){html[data-motion=on] .project-cover:hover,html[data-motion=on] .creative-case:hover{box-shadow:0 18px 44px var(--refine-shadow)} }
+}
+@keyframes flux-entry{from{opacity:.72;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
+html[data-motion=off] .depth-arrived,html[data-motion=off] .press-arrived,.reveal:focus-within,.press-arrived:focus-within,.depth-arrived:focus-within{animation:none!important;transform:none!important;opacity:1!important}
+@media(prefers-reduced-motion:reduce){.depth-arrived,.press-arrived,.reveal{animation:none!important;transform:none!important;opacity:1!important}}
+@media print{.depth-controls{display:none!important}}

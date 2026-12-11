@@ -1,0 +1,9 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {scrollProgress,depthPose,stagger}=require('../assets/depth.js');
+test('scroll progress begins before entry and finishes at reading position',()=>{assert.equal(scrollProgress(900,900),0);assert.equal(scrollProgress(600,900),0);assert.ok(Math.abs(scrollProgress(180,900)-1)<1e-9);assert.ok(Math.abs(scrollProgress(390,900)-.5)<1e-9)});
+test('invalid viewport has safe resting state',()=>{assert.equal(scrollProgress(10,0),1);assert.equal(scrollProgress(NaN,900),1)});
+test('diagram opens progressively with monotonic spacing',()=>{assert.ok(depthPose(0,true).gap<depthPose(.5,true).gap);assert.ok(depthPose(.5,true).gap<depthPose(1,true).gap)});
+test('paused or reduced motion uses flat resting state',()=>{assert.deepEqual(depthPose(.2,false),{gap:0,angle:0,turn:0})});
+test('invalid progress and extreme scroll stay bounded',()=>{assert.deepEqual(depthPose(-1,true),depthPose(0,true));assert.deepEqual(depthPose(4,true),depthPose(1,true));assert.deepEqual(depthPose(NaN,true),depthPose(1,true))});
+test('stagger delays stay finite and capped',()=>{assert.equal(stagger(0),0);assert.equal(stagger(2),120);assert.equal(stagger(8),180);assert.equal(stagger(-1),0)});
