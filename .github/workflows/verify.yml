@@ -19,13 +19,16 @@ jobs:
           node --version
       - name: Guide regressions and JavaScript syntax
         run: |
-          node --test tests/guide.test.cjs
+          node --test tests/*.test.cjs
+          node --check assets/atlas.js
           node --check assets/site.js
           node --check assets/contact.js
+          node --check assets/brand.js
+          node --check assets/depth.js
       - name: Build and static acceptance
         run: |
           python3 build.py
-          python3 -m unittest discover -s tests -p 'test_static.py' -v
+          python3 -m unittest discover -s tests -p 'test_*static.py' -v
           python3 -m unittest test_release -v
 # Browser release gate remains separate and must pass before deployment.
 # This job deliberately installs no dependency or browser.
