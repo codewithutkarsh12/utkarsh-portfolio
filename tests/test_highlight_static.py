@@ -13,7 +13,7 @@ class Highlights(unittest.TestCase):
   for term in ('skill routing','advisory triage','offline-first Android habit tracker','deterministic calculations','Canvas 2D'):
    self.assertIn(f'<strong class="focus-keyword">{term}</strong>',self.h)
  def test_icon_system(self):
-  self.assertEqual(self.h.count('class="project-symbol"'),6)
+  self.assertEqual(self.h.count('class="project-symbol"'),7)
   self.assertIn('href="assets/highlights.css"',self.h)
   self.assertIn('aria-hidden="true" class="project-symbol"',self.h)
  def test_motion_safety(self):

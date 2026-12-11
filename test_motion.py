@@ -1,6 +1,6 @@
 from playwright.sync_api import expect
 """V4.1 browser behavior gates; uses the existing sandbox-enabled harness."""
-import unittest
+import unittest,re
 import test_browser as harness
 
 class MotionTests(unittest.TestCase):
@@ -16,7 +16,7 @@ class MotionTests(unittest.TestCase):
     def test_scoped_art_and_motion_pause(self):
         p=self.page();p.goto(self.url)
         self.assertEqual(p.locator('#atlas-scene,#ambient-lattice,#signal-stack,#workflow-lens,.story-diagram').count(),0)
-        self.assertEqual(p.locator('.project-cover').count(),3)
+        self.assertEqual(p.locator('.project-cover').count(),4)
         self.assertEqual(p.locator('#depth-exhibit .depth-layer').count(),3)
         p.locator('#motion').click()
         self.assertEqual(p.locator('html').get_attribute('data-motion'),'off')
@@ -104,7 +104,7 @@ class MotionTests(unittest.TestCase):
 
     def test_signal_highlights_and_link(self):
         p=self.page(1440);p.goto(self.url)
-        self.assertEqual(p.locator('.project-symbol').count(),6)
+        self.assertEqual(p.locator('.project-symbol').count(),7)
         self.assertGreaterEqual(p.locator('.focus-keyword').count(),5)
         link=p.locator('#latest-update a')
         self.assertEqual(link.get_attribute('href'),'https://lnkd.in/p/ds2D6BJW')
@@ -119,5 +119,16 @@ class MotionTests(unittest.TestCase):
         for el in p.locator('.project-symbol,.latest-signal').all():
             self.assertEqual(el.evaluate('el=>getComputedStyle(el).animationName'),'none')
         self.assertEqual(p.locator('#latest-update a').evaluate('el=>getComputedStyle(el).transform'),'none')
+
+    def test_repeat_reveal_on_return_scroll(self):
+        p=self.page(1440);p.goto(self.url)
+        card=p.locator('#work .project').first
+        expect(card).to_have_class(re.compile(r'\bscroll-pending\b'))
+        card.scroll_into_view_if_needed()
+        expect(card).not_to_have_class(re.compile(r'\bscroll-pending\b'))
+        p.evaluate('window.scrollTo({top:0,behavior:"instant"})')
+        expect(card).to_have_class(re.compile(r'\bscroll-pending\b'))
+        card.scroll_into_view_if_needed()
+        expect(card).not_to_have_class(re.compile(r'\bscroll-pending\b'))
 
 if __name__=='__main__': unittest.main(verbosity=2)

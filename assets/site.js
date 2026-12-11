@@ -33,6 +33,8 @@
   matchMedia('(min-width:801px)').addEventListener('change', closeMenu);
   const filters = $('.filters'), projects = [...document.querySelectorAll('.project')];
   filters.hidden = false;
+  const filterStatus = $('#filter-status');
+  if (filterStatus) filterStatus.textContent = `${projects.length} featured projects shown.`;
   filters.addEventListener('click', e => {
     const button = e.target.closest('[data-filter]');
     if (!button) return;
@@ -47,10 +49,9 @@
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         entry.target.classList.toggle('is-active', entry.isIntersecting);
-        if (entry.isIntersecting) entry.target.classList.add('seen');
       }
     }, {threshold: 0.08});
-    document.querySelectorAll('.story, .reveal').forEach(el => observer.observe(el));
+    document.querySelectorAll('.story').forEach(el => observer.observe(el));
   }
   let pending = false;
   function updateScroll() {

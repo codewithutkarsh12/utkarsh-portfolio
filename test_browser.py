@@ -62,7 +62,7 @@ class PortfolioTests(unittest.TestCase):
         self.assertEqual(p.locator('#ask-answer img').count(),0)
     def test_filters(self):
         p=self.page();p.goto(self.url)
-        for label,count in [('AI applications',1),('Android',1),('All work',3)]:
+        for label,count in [('AI applications',2),('Android',1),('All work',4)]:
             p.get_by_role('button',name=label,exact=True).click()
             self.assertEqual(p.locator('.project:not([hidden])').count(),count)
             self.assertIn(str(count),p.locator('#filter-status').inner_text())
@@ -82,7 +82,7 @@ class PortfolioTests(unittest.TestCase):
         self.assertEqual(p.locator('html').get_attribute('data-motion'),'off')
         p.locator('#motion').click();self.assertEqual(p.locator('html').get_attribute('data-motion'),'on')
         q=self.page(java_script_enabled=False);q.goto(self.url)
-        self.assertTrue(q.locator('h1').is_visible());self.assertEqual(q.locator('.project').count(),3)
+        self.assertTrue(q.locator('h1').is_visible());self.assertEqual(q.locator('.project').count(),4)
     def test_certificate_resume_and_contact(self):
         p=self.page();p.goto(self.url);p.locator('#cert-toggle').click()
         self.assertTrue(p.locator('#cert-dialog').is_visible());p.keyboard.press('Escape')

@@ -29,7 +29,5 @@ document.addEventListener('DOMContentLoaded',()=>{
  addEventListener('scroll',()=>{if(visible&&spatial()&&mode==='auto')queue();},{passive:true});addEventListener('resize',queue,{passive:true});reduced.addEventListener('change',queue);wide.addEventListener('change',queue);new MutationObserver(queue).observe(root,{attributes:true,attributeFilter:['data-motion']});
  if('IntersectionObserver'in window){new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);queue();},{rootMargin:'160px'}).observe(figure);}
  queue();
- // Finite, progressive enhancement; content remains readable before JS or on failure.
- if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{for(const e of entries){if(!e.isIntersecting)continue;observer.unobserve(e.target);if(enabled())e.target.classList.add('depth-arrived');}},{threshold:.07});
- document.querySelectorAll('.project-cover,.hackathon-grid .stack-card,.ledger-item,.credential,.story-copy').forEach((el,i)=>{el.style.setProperty('--depth-delay',`${stagger(i%4)}ms`);observer.observe(el);});}
+
 });})();
