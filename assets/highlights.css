@@ -38,3 +38,8 @@ html[data-motion=off] :is(.project-symbol,.link-motion-icon,.latest-signal,.cont
 .toolkit-icon{border-radius:50%;background:var(--signal-wash);border-color:var(--signal-edge)}
 .project-symbol,.latest-signal{box-shadow:0 3px 10px var(--refine-shadow)}
 .project-symbol{stroke-linecap:round;stroke-linejoin:round}
+
+/* Consistent evidence-first keyword emphasis for biography and toolkit. */
+.about-text .bio-highlight,.toolkit-content .toolkit-highlight{font-weight:700;color:var(--signal-ink);text-decoration:underline;text-decoration-color:var(--signal-edge);text-decoration-thickness:.12em;text-underline-offset:.18em;text-decoration-skip-ink:auto}
+.toolkit-content .tag.key-skill{background:var(--signal-wash);border-color:var(--signal-edge);color:var(--signal-ink);font-weight:600;border-radius:999px}
+#work .project:nth-child(4) .project-cover{background:var(--signal-wash);color:var(--ink)}

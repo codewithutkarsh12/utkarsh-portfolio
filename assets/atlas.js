@@ -2,12 +2,23 @@
 (()=>{'use strict';
 const progress=(v,start,end)=>[v,start,end].every(Number.isFinite)&&end>start?Math.max(0,Math.min(1,(v-start)/(end-start))):0;
 const canAnimate=(choice,reduced)=>choice==='on'&&!reduced;
-if(typeof module==='object'&&module.exports){module.exports={progress,canAnimate};return;}
+// Reveal below the fold, remain readable after passing above it, and reset on the return trip.
+const revealPending=(entry,viewport,enabled)=>Boolean(enabled&&Number.isFinite(entry.top)&&Number.isFinite(entry.bottom)&&Number.isFinite(viewport)&&viewport>0&&entry.bottom>0&&entry.top>viewport*.5&&(!entry.isIntersecting||entry.intersectionRatio<.08));
+if(typeof module==='object'&&module.exports){module.exports={progress,canAnimate,revealPending};return;}
 const root=document.documentElement,reduced=matchMedia('(prefers-reduced-motion: reduce)');
 root.dataset.theme='light';
 document.addEventListener('DOMContentLoaded',()=>{
 const enabled=()=>canAnimate(root.dataset.motion,reduced.matches),animations=new Map();
-if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){e.target.classList.add('press-arrived');observer.unobserve(e.target);}},{threshold:.1});document.querySelectorAll('.section-head,.project-body,.journey-item,.toolkit-card,.press-panel,.creative-case').forEach(el=>observer.observe(el));}
+if('IntersectionObserver'in window){
+ const selector='.section-head,.reveal,.project-body,.project-cover,.journey-item,.toolkit-card,.press-panel,.creative-case,.hackathon-grid .stack-card,.ledger-item,.credential,.story-copy';
+ const targets=[...document.querySelectorAll(selector)].filter(el=>!el.parentElement.closest(selector));
+ const states=new Map();
+ function render(el,e){const pending=revealPending({top:e.boundingClientRect.top,bottom:e.boundingClientRect.bottom,isIntersecting:e.isIntersecting,intersectionRatio:e.intersectionRatio},innerHeight,enabled());el.classList.add('scroll-ready');el.classList.toggle('scroll-pending',pending);el.classList.toggle('seen',!pending);}
+ const observer=new IntersectionObserver(entries=>{for(const e of entries){states.set(e.target,e);render(e.target,e);}},{threshold:[0,.08],rootMargin:'0px 0px -24px 0px'});
+ targets.forEach((el,i)=>{el.style.setProperty('--repeat-delay',`${(i%3)*35}ms`);observer.observe(el);});
+ function reset(){if(!enabled())states.forEach((e,el)=>render(el,e));else{targets.forEach(el=>{observer.unobserve(el);observer.observe(el);});}}
+ reduced.addEventListener('change',reset);new MutationObserver(reset).observe(root,{attributes:true,attributeFilter:['data-motion']});
+}
 function cancel(){if(!enabled()){animations.forEach(a=>a.cancel());animations.clear();}}
 reduced.addEventListener('change',cancel);new MutationObserver(cancel).observe(root,{attributes:true,attributeFilter:['data-motion']});
 document.addEventListener('click',event=>{const el=event.target.closest('button:not(:disabled),a.btn,.project-links a,.hackathon-links a,.latest-link');if(!el||!enabled()||typeof el.animate!=='function')return;animations.get(el)?.cancel();const a=el.animate([{boxShadow:'0 0 0 0 transparent'},{boxShadow:'0 0 0 3px var(--accent)',offset:.25},{boxShadow:'0 0 0 7px transparent'}],{duration:340,easing:'ease-out'});animations.set(el,a);const clean=()=>{if(animations.get(el)===a)animations.delete(el);};a.onfinish=clean;a.oncancel=clean;});
