@@ -1,50 +1,96 @@
-import pathlib, unittest, os, hashlib, base64, re, json
+"""Browser release gate. Requires existing Playwright and sandbox-enabled Chromium.
+No downloads, package installation or fallback to --no-sandbox occurs here.
+"""
+import os, pathlib, threading, unittest
+from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
+from serve import Handler
+from build import build
 ROOT=pathlib.Path(__file__).resolve().parent
 class PortfolioTests(unittest.TestCase):
- @classmethod
- def setUpClass(cls):
-  cls.p=sync_playwright().start(); cls.browser=cls.p.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
- @classmethod
- def tearDownClass(cls):
-  cls.browser.close(); cls.p.stop()
- def page(self,w=1440,h=900,**kw):
-  p=self.browser.new_page(viewport={'width':w,'height':h},**kw); p.set_default_timeout(4000); self.addCleanup(p.close); return p
- def test_sections_and_links(self):
-  p=self.page(); p.set_content((ROOT/'index.html').read_text())
-  for s in ['home','work','about','stack','journey','contact']: self.assertEqual(p.locator('#'+s).count(),1)
-  for repo in ['auto-orchestrator','campusresolve-ai','DAILY-ONE-PUSHUP-INCREASE-']: self.assertGreater(p.locator(f'a[href="https://github.com/codewithutkarsh12/{repo}"]').count(),0)
-  for a in p.locator('a[target="_blank"]').all(): self.assertIn('noopener',a.get_attribute('rel'))
- def test_filter_and_project_details(self):
-  p=self.page(); p.set_content((ROOT/'index.html').read_text()); p.get_by_role('button',name='AI applications',exact=True).click(); self.assertEqual(p.locator('.project:not([hidden])').count(),1); self.assertIn('CampusResolve',p.locator('.project:not([hidden])').inner_text()); p.get_by_role('button',name='All work',exact=True).click(); self.assertEqual(p.locator('.project:not([hidden])').count(),3); p.locator('summary').first.click(); self.assertTrue(p.locator('details').first.get_attribute('open') is not None)
- def test_responsive_and_console(self):
-  for w in [320,390,768,1024,1440]:
-   with self.subTest(width=w):
-    p=self.page(w,900); errors=[]; p.on('pageerror',lambda e:errors.append(str(e))); p.on('console',lambda m: errors.append(m.text) if m.type=='error' else None); p.set_content((ROOT/'index.html').read_text()); p.wait_for_timeout(200); self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),w); self.assertTrue(p.locator('h1').is_visible()); self.assertEqual(errors,[])
- def test_mobile_navigation(self):
-  p=self.page(390,844); p.set_content((ROOT/'index.html').read_text()); menu=p.get_by_role('button',name='Menu',exact=True); menu.click(); self.assertEqual(menu.get_attribute('aria-expanded'),'true'); p.locator('#nav-links a[href="#work"]').click(); self.assertEqual(menu.get_attribute('aria-expanded'),'false'); self.assertEqual(p.evaluate('location.hash'),'#work'); menu.click(); p.keyboard.press('Escape'); self.assertEqual(menu.get_attribute('aria-expanded'),'false')
- def test_motion_and_reduced_motion(self):
-  p=self.page(); p.set_content((ROOT/'index.html').read_text()); b=p.locator('#motion'); b.click(); self.assertEqual(b.get_attribute('aria-pressed'),'true'); self.assertEqual(p.locator('html').get_attribute('data-motion'),'off'); b.click(); self.assertEqual(p.locator('html').get_attribute('data-motion'),'on'); q=self.page(reduced_motion='reduce'); q.set_content((ROOT/'index.html').read_text()); self.assertEqual(q.locator('html').get_attribute('data-motion'),'off')
- def test_no_script_content(self):
-  p=self.page(java_script_enabled=False); p.set_content((ROOT/'index.html').read_text()); self.assertTrue(p.locator('#projects').get_by_text('AUTO Orchestrator',exact=True).is_visible()); self.assertTrue(p.locator('#contact').is_visible()); self.assertEqual(p.locator('.project').count(),3)
- def test_canvas_and_scroll(self):
-  p=self.page(); p.set_content((ROOT/'index.html').read_text()); p.wait_for_timeout(300); self.assertGreater(p.locator('canvas').evaluate('(c)=>c.width'),0); p.evaluate('window.scrollTo(0,document.body.scrollHeight)'); p.wait_for_timeout(500); self.assertGreater(float(p.locator('#progress').evaluate('(e)=>e.style.width.replace("%", "")')),50)
- def test_static_security_and_headers(self):
-  source=(ROOT/'index.html').read_text(); config=json.loads((ROOT/'vercel.json').read_text()); headers={x['key']:x['value'] for x in config['headers'][0]['headers']}; csp=headers['Content-Security-Policy']
-  for tag in ['style','script']:
-   payload=re.search(r'<'+tag+r'>(.*?)</'+tag+r'>',source,re.S)[1]; digest='sha256-'+base64.b64encode(hashlib.sha256(payload.encode()).digest()).decode(); self.assertIn(digest,csp)
-  self.assertIn("connect-src 'none'",csp); self.assertNotIn('unsafe-inline',csp); self.assertEqual(headers['X-Content-Type-Options'],'nosniff'); self.assertNotRegex(source,r'<script[^>]+src='); self.assertNotRegex(source,r'\b(?:eval|fetch)\s*\(')
- def test_keyboard_and_no_remote_requests(self):
-  p=self.page(); requests=[]; p.on('request',lambda r:requests.append(r.url)); p.set_content((ROOT/'index.html').read_text()); p.keyboard.press('Tab'); self.assertEqual(p.locator(':focus').inner_text(),'Skip to content'); p.keyboard.press('Enter'); self.assertEqual(p.evaluate('location.hash'),'#main'); self.assertEqual([u for u in requests if u.startswith(('https://','http://'))],[])
- def test_new_case_studies(self):
-  p=self.page(); p.set_content((ROOT/'index.html').read_text()); p.get_by_role('button',name='Android',exact=True).click(); self.assertEqual(p.locator('.project:not([hidden])').count(),1); self.assertIn('RepRise',p.locator('.project:not([hidden])').inner_text()); p.locator('.project:not([hidden]) summary').click(); self.assertIn('Room',p.locator('.project:not([hidden]) details').inner_text()); self.assertEqual(p.locator('#case-stories article').count(),3)
- def test_credentials_and_resume(self):
-  p=self.page(); p.set_content((ROOT/'index.html').read_text()); self.assertIn('AI Skills Passport',p.locator('#credentials').inner_text()); self.assertIn('issuer verification pending',p.locator('#credentials').inner_text().lower()); self.assertTrue(p.locator('a[download="Utkarsh-Bhosale-Resume.pdf"]').first.get_attribute('href').startswith('data:application/pdf;base64,')); self.assertIn('mailto:',p.locator('#contact a[href^="mailto:"]').get_attribute('href'))
- def test_scroll_story_and_motion(self):
-  p=self.page(); p.set_content((ROOT/'index.html').read_text()); p.locator('#case-stories article').nth(1).scroll_into_view_if_needed(); p.wait_for_timeout(350); self.assertTrue(p.locator('#case-stories article').nth(1).is_visible()); p.locator('#motion').click(); self.assertEqual(p.locator('html').get_attribute('data-motion'),'off'); self.assertEqual(p.locator('#case-stories .story-visual').first.evaluate('(e)=>getComputedStyle(e).transform'),'none')
- def test_contact_update(self):
-  p=self.page(390,844); p.set_content((ROOT/'index.html').read_text()); contact=p.locator('#contact'); self.assertEqual(contact.get_by_text('FOCUS',exact=True).count(),0); self.assertEqual(p.get_by_text('LOCAL PORTFOLIO PREVIEW · V2',exact=True).count(),0)
-  for selector in ['a[href^="mailto:"]','a[href="https://github.com/codewithutkarsh12"]','a[href="https://in.linkedin.com/in/utkarsh-bhosale-478000284"]']:
-   a=contact.locator(selector); self.assertEqual(a.count(),1); self.assertEqual(a.locator('svg').count(),1)
-  self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),390)
-if __name__=='__main__': unittest.main(verbosity=2)
+    @classmethod
+    def setUpClass(cls):
+        cls.p=sync_playwright().start()
+        try:
+            options={'chromium_sandbox': True, 'headless': os.getenv('HEADLESS', '1') != '0'}
+            executable = os.getenv('CHROMIUM')
+            channel = os.getenv('BROWSER_CHANNEL')
+            if executable and channel:
+                raise ValueError('Set CHROMIUM or BROWSER_CHANNEL, not both.')
+            if channel:
+                if channel not in ('msedge', 'chrome'):
+                    raise ValueError('BROWSER_CHANNEL must be msedge or chrome.')
+                options['channel'] = channel
+            elif executable:
+                if not pathlib.Path(executable).is_file():
+                    raise FileNotFoundError('CHROMIUM must name an existing browser executable.')
+                options['executable_path'] = executable
+            cls.browser=cls.p.chromium.launch(**options)
+        except Exception:
+            cls.p.stop()
+            raise
+        build()
+        cls.server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+        cls.thread=threading.Thread(target=cls.server.serve_forever,daemon=True);cls.thread.start()
+        cls.url=f'http://127.0.0.1:{cls.server.server_port}'
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close();cls.p.stop();cls.server.shutdown();cls.server.server_close();cls.thread.join()
+    def page(self,width=1440,**options):
+        page=self.browser.new_page(viewport={'width':width,'height':900},**options)
+        self.addCleanup(page.close);page.set_default_timeout(5000)
+        return page
+    def test_viewports_console_and_screenshots(self):
+        output=ROOT/'artifacts';output.mkdir(exist_ok=True)
+        for width in (320,390,768,1024,1440,1920):
+            with self.subTest(width=width):
+                p=self.page(width);errors=[]
+                p.on('pageerror',lambda e:errors.append(str(e)))
+                p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
+                self.assertEqual(p.goto(self.url).status,200)
+                self.assertTrue(p.locator('h1').is_visible())
+                self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),width)
+                p.screenshot(path=str(output/f'after-{width}.png'),full_page=True)
+                p.locator('#contact').scroll_into_view_if_needed()
+                self.assertEqual(errors,[])
+    def test_guide_regressions(self):
+        p=self.page();p.goto(self.url)
+        for q,answer in [('AI Skills Passport','certificate'),('programming languages','foundations'),('GitHub','github.com/codewithutkarsh12'),('spoken languages','Marathi')]:
+            p.locator('#ask-input').fill(q);p.locator('#ask-form button').click()
+            self.assertIn(answer,p.locator('#ask-answer').inner_text())
+        p.locator('#ask-input').fill('<img src=x onerror=alert(1)>');p.locator('#ask-form button').click()
+        self.assertEqual(p.locator('#ask-answer img').count(),0)
+    def test_filters(self):
+        p=self.page();p.goto(self.url)
+        for label,count in [('AI applications',1),('Android',1),('All work',3)]:
+            p.get_by_role('button',name=label,exact=True).click()
+            self.assertEqual(p.locator('.project:not([hidden])').count(),count)
+            self.assertIn(str(count),p.locator('#filter-status').inner_text())
+    def test_keyboard_and_menu(self):
+        p=self.page(390);p.goto(self.url);p.keyboard.press('Tab')
+        self.assertEqual(p.locator(':focus').inner_text(),'Skip to content')
+        p.keyboard.press('Enter');self.assertTrue(p.url.endswith('#main'))
+        p.locator('#menu').click();self.assertEqual(p.locator('#menu').get_attribute('aria-expanded'),'true')
+        p.keyboard.press('Escape');self.assertEqual(p.locator(':focus').get_attribute('id'),'menu')
+        self.assertEqual(p.locator('#menu').get_attribute('aria-expanded'),'false')
+    def test_touch_filter(self):
+        p=self.page(390,has_touch=True,is_mobile=True);p.goto(self.url)
+        p.get_by_role('button',name='Android',exact=True).tap()
+        self.assertIn('RepRise',p.locator('.project:not([hidden])').inner_text())
+    def test_reduced_motion_and_no_js(self):
+        p=self.page(reduced_motion='reduce');p.goto(self.url)
+        self.assertEqual(p.locator('html').get_attribute('data-motion'),'off')
+        p.locator('#motion').click();self.assertEqual(p.locator('html').get_attribute('data-motion'),'on')
+        q=self.page(java_script_enabled=False);q.goto(self.url)
+        self.assertTrue(q.locator('h1').is_visible());self.assertEqual(q.locator('.project').count(),3)
+    def test_certificate_resume_and_contact(self):
+        p=self.page();p.goto(self.url);p.locator('#cert-toggle').click()
+        self.assertTrue(p.locator('#cert-dialog').is_visible());p.keyboard.press('Escape')
+        self.assertFalse(p.locator('#cert-dialog').is_visible())
+        with p.expect_download() as info:p.locator('a[download]').first.click()
+        self.assertEqual(info.value.suggested_filename,'Utkarsh-Bhosale-Resume.pdf')
+        p.locator('#r-name').fill('Test Recruiter');p.locator('#r-email').fill('test@example.com');p.locator('#r-message').fill('Synthetic enquiry')
+        p.locator('#recruiter-form button').click();self.assertIn('not sent',p.locator('#draft-status').inner_text())
+        self.assertTrue(p.locator('#draft-link').get_attribute('href').startswith('mailto:'))
+        p.locator('#r-message').fill('Changed');self.assertTrue(p.locator('#draft-link').is_hidden())
+if __name__=='__main__':unittest.main(verbosity=2)

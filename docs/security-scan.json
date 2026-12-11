@@ -1,0 +1,25 @@
+{
+  "scope": [
+    "index.html",
+    "vercel.json",
+    "assets/guide.js",
+    "assets/contact.js",
+    "assets/site.js",
+    "assets/site.css"
+  ],
+  "patterns": [
+    "private_key",
+    "github_token",
+    "aws_access_id",
+    "dynamic_execution",
+    "html_assignment"
+  ],
+  "match_counts": {
+    "private_key": 0,
+    "github_token": 0,
+    "aws_access_id": 0,
+    "dynamic_execution": 0,
+    "html_assignment": 0
+  },
+  "limitation": "Heuristic source scan, not exhaustive secret or vulnerability assurance. No credential validation."
+}

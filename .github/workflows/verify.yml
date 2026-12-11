@@ -1,0 +1,31 @@
+name: Static verification
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Record runner tools
+        run: |
+          python3 --version
+          node --version
+      - name: Guide regressions and JavaScript syntax
+        run: |
+          node --test tests/guide.test.cjs
+          node --check assets/site.js
+          node --check assets/contact.js
+      - name: Build and static acceptance
+        run: |
+          python3 build.py
+          python3 -m unittest discover -s tests -p 'test_static.py' -v
+          python3 -m unittest test_release -v
+# Browser release gate remains separate and must pass before deployment.
+# This job deliberately installs no dependency or browser.
