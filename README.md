@@ -1,28 +1,42 @@
-# Utkarsh Bhosale — Portfolio V3.5
+# Utkarsh Bhosale — Portfolio V4 candidate
 
-Personal portfolio for a BCA student at NMIET, Pune, exploring software engineering and applied AI.
+Local candidate based on b2fca338aa1471a5592dc8010558a41208c72469. Release is NO-GO until browser and performance gates pass. No production deployment or remote repository change was made.
 
-## Portfolio sections
+## Run
 
-Home, About Me, Technical Skills, Projects, Case Studies, Open Source Evidence, Engineering Journey, Education, Credentials, Engineering Notes, Portfolio Guide and Contact. Includes the original EY/Microsoft AI Skills Passport certificate image, an enlarge dialog, embedded résumé and project evidence cards.
+```sh
+python3 build.py
+python3 serve.py
+```
 
-## Run locally
+Open http://127.0.0.1:8000. The server binds loopback only and serves the public build with configured security headers.
 
-Open index.html directly or run `python -m http.server 8000` at the repository root. No Node dependencies. The static Vercel build copies index.html to dist.
+## Verify
 
-## Verification
+```sh
+node --test tests/guide.test.cjs
+node --check assets/site.js
+node --check assets/contact.js
+python3 build.py
+python3 -m unittest discover -s tests -p 'test_static.py' -v
+python3 -m unittest test_release -v
+python3 -m unittest test_browser -v
+```
 
-Run `python -m unittest test_browser test_release -v` with Python, Playwright and Chromium installed. CHROMIUM may override the executable path. QA-results.txt records 20 passing local browser tests, including certificate rendering, visibility without scroll animation, five responsive widths, motion, local guide and recruiter email draft. Browser tests use local HTML; release tests apply a CSP meta tag rather than navigating to the production server. Recompute the CSP hashes in vercel.json when changing inline CSS or JS.
+Browser tests require an existing Playwright installation and sandbox-enabled matching Chromium. They never install dependencies or disable the sandbox. Set PLAYWRIGHT_BROWSERS_PATH for an approved task-local browser, or CHROMIUM for an already approved executable. The browser gate intentionally fails when no browser is available.
 
-## Evidence and limitations
+## Architecture
 
-- Project stacks are separate from personal proficiency; learning areas are marked.
-- GitHub evidence images are profile project cards, not application screenshots; activity is a dated snapshot.
-- Certificate image was recovered from the previously reviewed portfolio and checked against the original document; independent issuer validation remains pending.
-- LinkedIn link ownership has not been independently verified.
-- Engineering notes are drafts. The portfolio guide is rule-based, not a hosted LLM. Recruiter form prepares a mailto draft locally; it does not transmit or store data.
-- No unapproved portrait or phone number, no analytics or contact backend.
+- index.html: crawlable content, accessible native controls and accurate structured data.
+- assets/site.css: consolidated original editorial design and responsive rules.
+- assets/guide.js: pure local response function shared with Node regression tests.
+- assets/site.js: progressive navigation, filtering, reduced-motion control and finite reveals.
+- assets/contact.js: local email draft and certificate dialog.
+- assets/: extracted original documents, project-card images and social preview. The original certificate and résumé bytes are preserved.
+- build.py: public-file allowlist; excludes tests, reports and repository metadata.
+- serve.py: loopback preview with real response headers.
+- .github/workflows/verify.yml: proposed static/HTTP CI, pinned checkout action; not remotely executed.
 
-## Contact
+No framework, npm runtime dependencies, backend, analytics, external fonts or third-party scripts. The guide is rule-based, not an LLM. Project technologies are not personal proficiency claims. Additional project and upstream contribution statuses are dated snapshots.
 
-[GitHub](https://github.com/codewithutkarsh12) · [Email](mailto:bhosaleutkarsh3333@gmail.com)
+Full scope, evidence, limitations and capability ledger: docs/V4_REPORT.md.

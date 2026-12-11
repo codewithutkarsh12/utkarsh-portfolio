@@ -1,0 +1,103 @@
+$ node --test tests/guide.test.cjs
+exit=0
+✔ AI Skills Passport (2.974668ms)
+✔ What programming languages do you use? (0.503109ms)
+✔ Which spoken languages? (0.474757ms)
+✔ GitHub profile (0.770098ms)
+✔ keyboard (0.816103ms)
+✔ automatic cars (0.478513ms)
+✔ AUTO Orchestrator (0.239817ms)
+✔ CampusResolve AI (0.288779ms)
+✔ RepRise (0.317072ms)
+✔ BCA education (0.441655ms)
+✔ contact (0.365032ms)
+✔ What languages? (0.392443ms)
+✔ What languages do you code in? (0.389848ms)
+✔ Where is your GitHub? (0.240559ms)
+✔ CampusResolve GitHub repository (0.22532ms)
+✔ How much money? (0.261939ms)
+✔ Empty input (0.209151ms)
+✔ EY Microsoft certificate (0.143629ms)
+✔   AI SKILLS PASSPORT!   (0.272178ms)
+✔ What does AUTO Python project do? (0.27864ms)
+✔ CampusResolve JavaScript stack (0.25212ms)
+✔ RepRise Kotlin project (1.407367ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 216.276156
+
+
+$ node --check assets/site.js
+exit=0
+
+
+$ node --check assets/contact.js
+exit=0
+
+
+$ python build.py
+exit=0
+Built static site in dist/
+
+
+$ python -m unittest discover -s tests -p test_static.py -v
+exit=0
+test_build_allowlist_and_exact_asset_copies (test_static.StaticReleaseTests.test_build_allowlist_and_exact_asset_copies) ... ok
+test_contribution_statuses_remain_caveated (test_static.StaticReleaseTests.test_contribution_statuses_remain_caveated) ... ok
+test_external_blank_links_are_isolated (test_static.StaticReleaseTests.test_external_blank_links_are_isolated) ... ok
+test_image_references_and_pdf_container_integrity (test_static.StaticReleaseTests.test_image_references_and_pdf_container_integrity) ... ok
+test_inline_script_hashes_match_csp (test_static.StaticReleaseTests.test_inline_script_hashes_match_csp) ... ok
+test_local_resources_exist_and_stay_within_public_root (test_static.StaticReleaseTests.test_local_resources_exist_and_stay_within_public_root) ... ok
+test_metadata_and_structured_data_consistency (test_static.StaticReleaseTests.test_metadata_and_structured_data_consistency) ... ok
+test_no_inline_handlers_or_script_urls (test_static.StaticReleaseTests.test_no_inline_handlers_or_script_urls) ... ok
+test_png_chunks_crc_and_compressed_data (test_static.StaticReleaseTests.test_png_chunks_crc_and_compressed_data) ... ok
+test_sitemap_and_robots_share_canonical (test_static.StaticReleaseTests.test_sitemap_and_robots_share_canonical) ... ok
+test_unique_ids_and_resolved_local_anchors (test_static.StaticReleaseTests.test_unique_ids_and_resolved_local_anchors) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.040s
+
+OK
+
+
+$ python -m unittest test_release -v
+exit=0
+Built static site in dist/
+test_assets_and_mime (test_release.ReleaseTests.test_assets_and_mime) ... 127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /assets/site.css HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /assets/guide.js HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /assets/image-b1ddb7321b24.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /assets/image-4e3f7edc99bc.png HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /assets/resume.pdf HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /assets/contact.js HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /assets/site.js HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /assets/social-preview.png HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /assets/image-c13bb8dff0ff.png HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /assets/image-bc8daff0ce9d.png HTTP/1.1" 200 -
+ok
+test_crawl_files (test_release.ReleaseTests.test_crawl_files) ... 127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /robots.txt HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /sitemap.xml HTTP/1.1" 200 -
+ok
+test_missing_resource (test_release.ReleaseTests.test_missing_resource) ... 127.0.0.1 - - [10/Dec/2026 19:11:06] code 404, message File not found
+127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /missing-v4-resource HTTP/1.1" 404 -
+ok
+test_private_source_not_published (test_release.ReleaseTests.test_private_source_not_published) ... 127.0.0.1 - - [10/Dec/2026 19:11:06] code 404, message File not found
+127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /vercel.json HTTP/1.1" 404 -
+127.0.0.1 - - [10/Dec/2026 19:11:06] code 404, message File not found
+127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /test_browser.py HTTP/1.1" 404 -
+127.0.0.1 - - [10/Dec/2026 19:11:06] code 404, message File not found
+127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /docs/V4_REPORT.md HTTP/1.1" 404 -
+127.0.0.1 - - [10/Dec/2026 19:11:06] code 404, message File not found
+127.0.0.1 - - [10/Dec/2026 19:11:06] "GET /.git/config HTTP/1.1" 404 -
+ok
+test_real_headers (test_release.ReleaseTests.test_real_headers) ... 127.0.0.1 - - [10/Dec/2026 19:11:06] "GET / HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.536s
+
+OK
