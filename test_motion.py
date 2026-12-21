@@ -8,11 +8,11 @@ class MotionTests(unittest.TestCase):
     tearDownClass = classmethod(harness.PortfolioTests.tearDownClass.__func__)
     page = harness.PortfolioTests.page
 
-    def test_light_only_ignores_legacy_preference(self):
+    def test_dark_only_ignores_legacy_preference(self):
         p=self.page(color_scheme='dark');p.add_init_script("localStorage.setItem('portfolio-theme','dark')");p.goto(self.url)
-        self.assertEqual(p.locator('html').get_attribute('data-theme'),'light')
+        self.assertEqual(p.locator('html').get_attribute('data-theme'),'dark')
         self.assertEqual(p.locator('#theme-toggle,#theme-choices').count(),0)
-        p.reload();self.assertEqual(p.locator('body').evaluate('el=>getComputedStyle(el).colorScheme'),'light')
+        p.reload();self.assertEqual(p.locator('body').evaluate('el=>getComputedStyle(el).colorScheme'),'dark')
     def test_scoped_art_and_motion_pause(self):
         p=self.page();p.goto(self.url)
         self.assertEqual(p.locator('#atlas-scene,#ambient-lattice,#signal-stack,#workflow-lens,.story-diagram').count(),0)
@@ -34,7 +34,7 @@ class MotionTests(unittest.TestCase):
                 p=self.page(w, has_touch=True, is_mobile=True,color_scheme='dark');errors=[]
                 p.on('pageerror',lambda e:errors.append(str(e)));p.on('console',lambda e:errors.append(e.text) if e.type=='error' else None)
                 p.goto(self.url);self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),w)
-                self.assertEqual(p.locator('html').get_attribute('data-theme'),'light')
+                self.assertEqual(p.locator('html').get_attribute('data-theme'),'dark')
                 self.assertEqual(p.locator('.project-cover').first.evaluate('el=>getComputedStyle(el).transform'),'none')
                 self.assertEqual(errors,[])
 
@@ -45,7 +45,7 @@ class MotionTests(unittest.TestCase):
         q=self.page(java_script_enabled=False,color_scheme='dark');q.goto(self.url)
         self.assertTrue(q.locator('.press-panel').is_visible());self.assertTrue(q.locator('#work').is_visible())
         self.assertEqual(q.locator('#theme-toggle').count(),0)
-        self.assertEqual(q.locator('body').evaluate('el=>getComputedStyle(el).colorScheme'),'light')
+        self.assertEqual(q.locator('body').evaluate('el=>getComputedStyle(el).colorScheme'),'dark')
 
     def test_depth_scroll_and_pause(self):
         p=self.page(1440);p.goto(self.url)
@@ -71,10 +71,10 @@ class MotionTests(unittest.TestCase):
                 self.assertEqual(layer.evaluate('el=>getComputedStyle(el).transform'),'none')
             self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),options['width'])
 
-    def test_os_theme_changes_do_not_change_light_mode(self):
+    def test_os_theme_changes_do_not_change_dark_mode(self):
         p=self.page(color_scheme='light');p.goto(self.url)
         p.emulate_media(color_scheme='dark')
-        self.assertEqual(p.locator('body').evaluate('el=>getComputedStyle(el).colorScheme'),'light')
+        self.assertEqual(p.locator('body').evaluate('el=>getComputedStyle(el).colorScheme'),'dark')
         self.assertEqual(p.locator('[data-theme-option]').count(),0)
     def test_manual_depth_and_automatic_restore(self):
         p=self.page(1440);p.goto(self.url)
@@ -95,7 +95,7 @@ class MotionTests(unittest.TestCase):
 
     def test_direct_theme_touch_and_fallback(self):
         p=self.page(320,has_touch=True,is_mobile=True,color_scheme='dark');p.goto(self.url)
-        self.assertEqual(p.locator('html').get_attribute('data-theme'),'light')
+        self.assertEqual(p.locator('html').get_attribute('data-theme'),'dark')
         self.assertTrue(p.locator('#depth-controls').is_hidden())
         self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),320)
         q=self.page(reduced_motion='reduce');q.goto(self.url)

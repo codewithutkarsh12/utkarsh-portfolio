@@ -1,4 +1,4 @@
-:root{color-scheme:light;--bg:#f5f6fa;--surface:#ffffff;--ink:#182234;--muted:#515d70;--line:#bac4d6;--gold:#9a410f;--accent:#2446c2;--atlas-panel:#e6ecf8;--atlas-panel-line:#a6b4cc;--atlas-tint:#dce6fb;--atlas-soft-ink:#1c326e;--atlas-shadow:#d8dfee;--atlas-hover:#e1e8f7;--atlas-on-accent:#ffffff;--atlas-cta-hover:#1935a0;--atlas-strong:#176b4e;--atlas-select:#cbd9ff;--atlas-select-ink:#182234;--atlas-wire:#2446c2}
+:root{color-scheme:dark;--bg:#10100f;--ink:#f4f0e7;--surface:#191917;--line:#413f39;--muted:#bebbb2;--gold:#d6ba83;--accent:#e4c58c;--atlas-panel:#201f1b;--atlas-panel-line:#514939;--atlas-tint:#30291e;--atlas-soft-ink:#f1d6a1;--atlas-shadow:#000000;--atlas-hover:#302a20;--atlas-on-accent:#16130d;--atlas-cta-hover:#ffdf9f;--atlas-strong:#a4d7aa;--atlas-select:#e4c58c;--atlas-select-ink:#10100f;--atlas-wire:#e4c58c}
 ::selection{background:var(--atlas-select);color:var(--atlas-select-ink)}
 .about-mark,.toolkit-proof,.education-v3,.assistant-panel,.contact{background:var(--atlas-panel);border-color:var(--atlas-panel-line)}
 .about-mark>span{color:var(--atlas-soft-ink)}

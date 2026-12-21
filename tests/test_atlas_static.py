@@ -24,7 +24,11 @@ class AtlasStatic(unittest.TestCase):
         def contrast(a,b):
             x,y=sorted((luminance(a),luminance(b)))
             return (y+.05)/(x+.05)
-        for ink,muted,accent,bg,surface,panel,onaccent in [('#182234','#515d70','#2446c2','#f5f6fa','#ffffff','#e6ecf8','#ffffff')]:
+        import re
+        css=(ROOT/'assets/atlas.css').read_text()
+        palette=dict(re.findall(r'--([a-z-]+):(#[0-9a-f]{6})',css))
+        values=tuple(palette[k] for k in ('ink','muted','accent','bg','surface','atlas-panel','atlas-on-accent'))
+        for ink,muted,accent,bg,surface,panel,onaccent in [values]:
             for fg in (ink,muted,accent):
                 for background in (bg,surface,panel):
                     self.assertGreaterEqual(contrast(fg,background),4.5,(fg,background))

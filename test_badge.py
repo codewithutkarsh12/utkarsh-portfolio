@@ -27,7 +27,15 @@ class BadgeBrowser(unittest.TestCase):
                     self.assertGreaterEqual(link.bounding_box()['height'], 44)
                 p.locator('.badge-print').focus()
                 p.keyboard.press('Tab')
-                expect(p.locator('#claude-101 .btn')).to_be_focused()
+                expect(p.locator('.enlarge')).to_be_focused()
+                p.keyboard.press('Enter')
+                expect(p.locator('#original')).to_be_visible()
+                p.locator('#zoom').click()
+                expect(p.locator('#zoom')).to_have_attribute('aria-pressed', 'true')
+                p.keyboard.press('Escape')
+                expect(p.locator('.enlarge')).to_be_focused()
+                p.keyboard.press('Tab')
+                expect(p.locator('#claude-101 a.btn')).to_be_focused()
                 if width <= 768:
                     p.locator('.badge-print').tap()
                 else:
@@ -38,7 +46,7 @@ class BadgeBrowser(unittest.TestCase):
         p = self.page(390, reduced_motion='reduce')
         p.route('**/claude-101.webp', lambda route: route.abort())
         p.goto(self.url+'/#claude-101')
-        expect(p.locator('#claude-101 .btn')).to_be_visible()
+        expect(p.locator('#claude-101 a.btn')).to_be_visible()
         expect(p.locator('#claude-101 img')).to_have_js_property('complete', True)
         expect(p.locator('#claude-101 img')).to_have_js_property('naturalWidth', 0)
         self.assertFalse(p.locator('#recruiter-form').evaluate('form=>form.checkValidity()'))
@@ -62,3 +70,21 @@ class BadgeBrowser(unittest.TestCase):
         self.assertLess(sorted(frames)[28], 50)
         p.emulate_media(reduced_motion='reduce')
         expect(p.locator('.badge-print')).to_have_css('transform','none')
+
+
+    def test_chapter_dial(self):
+        for width in (360, 768, 1440):
+            with self.subTest(width=width):
+                p = self.page(width,has_touch=True)
+                p.goto(self.url)
+                dial = p.locator('#dial-link')
+                dial.press('ArrowRight')
+                expect(dial).to_have_attribute('href','#education')
+                p.locator('#back-stop').tap()
+                expect(dial).to_have_attribute('href','#about')
+                p.emulate_media(reduced_motion='reduce')
+                expect(p.locator('.graduations')).to_have_css('transform','none')
+                dial.press('Enter')
+                expect(p).to_have_url(self.url+'/#about')
+                expect(p.locator('#about')).to_be_in_viewport()
+                p.close()

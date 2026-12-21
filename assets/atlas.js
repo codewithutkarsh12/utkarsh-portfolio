@@ -1,4 +1,4 @@
-/* Cobalt Press — fixed light appearance and finite two-dimensional interactions. */
+/* Core — fixed dark appearance and finite two-dimensional interactions. */
 (()=>{'use strict';
 const progress=(v,start,end)=>[v,start,end].every(Number.isFinite)&&end>start?Math.max(0,Math.min(1,(v-start)/(end-start))):0;
 const canAnimate=(choice,reduced)=>choice==='on'&&!reduced;
@@ -6,7 +6,7 @@ const canAnimate=(choice,reduced)=>choice==='on'&&!reduced;
 const revealPending=(entry,viewport,enabled)=>Boolean(enabled&&Number.isFinite(entry.top)&&Number.isFinite(entry.bottom)&&Number.isFinite(viewport)&&viewport>0&&entry.bottom>0&&entry.top>viewport*.5&&(!entry.isIntersecting||entry.intersectionRatio<.08));
 if(typeof module==='object'&&module.exports){module.exports={progress,canAnimate,revealPending};return;}
 const root=document.documentElement,reduced=matchMedia('(prefers-reduced-motion: reduce)');
-root.dataset.theme='light';
+root.dataset.theme='dark';
 document.addEventListener('DOMContentLoaded',()=>{
 const enabled=()=>canAnimate(root.dataset.motion,reduced.matches),animations=new Map();
 if('IntersectionObserver'in window){

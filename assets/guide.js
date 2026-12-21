@@ -9,7 +9,7 @@
   const skills = 'Programming and web foundations are ongoing learning. Project case studies list implementation technologies, not personal proficiency. My toolkit includes GitHub, planning, prompt writing, AI-assisted prototyping and output review.';
   function respond(input) {
     const q = String(input ?? '').trim().slice(0, 240);
-    const badge = 'Claude Academy issued the Claude 101 badge on December 19, 2026. See Credentials for the original image and verification link.';
+    const badge = 'Claude Academy issued the Claude 101 badge on December 19, 2026. Course topics include prompt refinement, Claude Projects and Artifacts. See Credentials for the original image and verification link.';
     if (/\b(claude|badges?)\b/i.test(q)) return badge;
     if (/\b(certificates?|credentials?|certifications?)\b/i.test(q) && !/\b(ey|microsoft|passport)\b/i.test(q))
       return badge + ' The AI Skills Passport certificate from EY and Microsoft is also displayed there. Its issuer verification is pending.';

@@ -2,10 +2,10 @@ from pathlib import Path
 import unittest
 ROOT=Path(__file__).resolve().parents[1]
 class RefineStatic(unittest.TestCase):
- def test_light_only(self):
+ def test_dark_only(self):
   h=(ROOT/'index.html').read_text();j=(ROOT/'assets/atlas.js').read_text()
   for token in ('theme-toggle','theme-choices','data-theme-option'): self.assertNotIn(token,h)
-  self.assertIn("root.dataset.theme='light'",j)
+  self.assertIn("root.dataset.theme='dark'",j)
   self.assertNotIn('portfolio-theme',j)
   for name in ('site','atlas','refine','highlights'):
    css=(ROOT/f'assets/{name}.css').read_text()

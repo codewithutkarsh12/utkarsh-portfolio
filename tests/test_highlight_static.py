@@ -20,7 +20,7 @@ class Highlights(unittest.TestCase):
   for term in ('prefers-reduced-motion:reduce','html[data-motion=off]','focus-visible',':active','hover:hover','pointer:fine'):
    self.assertIn(term,self.c)
   self.assertNotIn('infinite',self.c)
- def test_light_mode_and_exhibit_preserved(self):
+ def test_single_palette_and_exhibit_preserved(self):
   for term in ('id="depth-exhibit"','id="depth-range"'):
    self.assertIn(term,self.h)
   self.assertNotIn('data-theme-option',self.h)

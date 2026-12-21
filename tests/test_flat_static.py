@@ -13,7 +13,7 @@ class FlatStatic(unittest.TestCase):
    for ext in ('js','css'):self.assertFalse((ROOT/'assets'/f'{name}.{ext}').exists())
  def test_new_visual_direction(self):
   h=(ROOT/'index.html').read_text();c=(ROOT/'assets/atlas.css').read_text()
-  self.assertIn('Cobalt Press',h);self.assertIn('#2446c2',c);self.assertNotIn('#101c19',c)
+  self.assertIn('assets/core.webp',h);self.assertIn('#e4c58c',c);self.assertNotIn('#101c19',c)
   self.assertEqual(h.count('class="project-cover"'),4)
  def test_motion_and_security(self):
   c=(ROOT/'assets/atlas.css').read_text();j=(ROOT/'assets/atlas.js').read_text()
