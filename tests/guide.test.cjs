@@ -6,3 +6,9 @@ for(const [q,expected] of cases)test(q,()=>assert.match(respond(q),expected));
 for(const [q,expected] of [['What languages?',/Do you mean/],['What languages do you code in?',/Programming/],['Where is your GitHub?',/github.com/],['CampusResolve GitHub repository',/campusresolve-ai/],['How much money?',/documented/],['',/documented/],['EY Microsoft certificate',/certificate/],['  AI SKILLS PASSPORT!  ',/certificate/]])test(q||'Empty input',()=>assert.match(respond(q),expected));
 
 for(const [q,expected] of [['What does AUTO Python project do?',/dependency-aware/],['CampusResolve JavaScript stack',/synthetic/],['RepRise Kotlin project',/offline-first/]])test(q,()=>assert.match(respond(q),expected));
+
+test('Badge and existing certificate remain discoverable',()=>{
+  assert.match(respond('Claude 101'), /December 19, 2026/);
+  assert.match(respond('credentials'), /Claude Academy.*AI Skills Passport/);
+  assert.match(respond('EY certificate'), /verification is pending/);
+});

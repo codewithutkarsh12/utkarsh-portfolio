@@ -43,3 +43,24 @@ html[data-motion=off] :is(.project-symbol,.link-motion-icon,.latest-signal,.cont
 .about-text .bio-highlight,.toolkit-content .toolkit-highlight{font-weight:700;color:var(--signal-ink);text-decoration:underline;text-decoration-color:var(--signal-edge);text-decoration-thickness:.12em;text-underline-offset:.18em;text-decoration-skip-ink:auto}
 .toolkit-content .tag.key-skill{background:var(--signal-wash);border-color:var(--signal-edge);color:var(--signal-ink);font-weight:600;border-radius:999px}
 #work .project:nth-child(4) .project-cover{background:var(--signal-wash);color:var(--ink)}
+
+/* Keep the complete print, including the issuer's verification strip. */
+#claude-101 {scroll-margin-top:8rem; margin-block:2rem; gap:clamp(20px,4vw,64px)}
+#claude-title {font-size:clamp(2rem,4vw,3.5rem);letter-spacing:-.045em;line-height:1.1;margin:.45em 0}
+#claude-101 p {color:var(--muted);line-height:1.6;max-width:48ch;margin-bottom:1em}
+#claude-101 .eyebrow {color:#943d1d;white-space:normal}
+.badge-print {display:block;min-width:0;background:var(--surface);border:1px solid var(--line);padding:12px;color:var(--accent)}
+.badge-print img {display:block;height:auto}
+.badge-print span {display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:650}
+.badge-print:hover span {text-decoration:underline}
+#claude-101 a:focus-visible {outline:3px solid var(--accent);outline-offset:4px}
+@media (min-width:761px) {
+  #claude-101 {grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+}
+@media (max-width:760px) {
+  #claude-101 {grid-template-columns:minmax(0,1fr)}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html[data-motion="on"] .badge-print {transition:transform .2s ease}
+  html[data-motion="on"] .badge-print:hover {transform:translateY(-3px)}
+}
