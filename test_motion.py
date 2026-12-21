@@ -71,9 +71,12 @@ class MotionTests(unittest.TestCase):
                 self.assertEqual(layer.evaluate('el=>getComputedStyle(el).transform'),'none')
             self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),options['width'])
 
-    def test_os_theme_changes_do_not_change_dark_mode(self):
+    def test_os_theme_changes_follow_device(self):
         p=self.page(color_scheme='light');p.goto(self.url)
+        expect(p.locator('html')).to_have_attribute('data-theme','light')
+        expect(p.locator('body')).to_have_css('color-scheme','light')
         p.emulate_media(color_scheme='dark')
+        expect(p.locator('html')).to_have_attribute('data-theme','dark')
         self.assertEqual(p.locator('body').evaluate('el=>getComputedStyle(el).colorScheme'),'dark')
         self.assertEqual(p.locator('[data-theme-option]').count(),0)
     def test_manual_depth_and_automatic_restore(self):

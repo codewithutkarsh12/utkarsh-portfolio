@@ -29,3 +29,27 @@ class Desktop(unittest.TestCase):
                 if w==1920:
                     self.assertLessEqual(p.locator('#home').evaluate('e=>e.getBoundingClientRect().bottom'),h)
                 p.close()
+
+    def test_phone_themes_gallery_and_motion(self):
+        from playwright.sync_api import expect
+        for scheme in ('light','dark'):
+            for width in (320,390,768):
+                with self.subTest(scheme=scheme,width=width):
+                    p=self.page(width,color_scheme=scheme,has_touch=True,is_mobile=True,reduced_motion='reduce')
+                    p.goto(self.url)
+                    expect(p.locator('body')).to_have_css('color-scheme',scheme)
+                    self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),width)
+                    for preview in p.locator('.capture').all():
+                        preview.tap()
+                        expect(p.locator('#original')).to_be_visible()
+                        p.locator('#zoom').tap()
+                        expect(p.locator('.viewport img')).to_have_js_property('complete',True)
+                        self.assertGreater(p.locator('.viewport img').evaluate('img=>img.naturalWidth'),0)
+                        p.locator('#dismiss').tap()
+                        expect(preview).to_be_focused()
+                    for card in p.locator('#credentials .certificate-gallery').all():
+                        media=card.locator('img').bounding_box()
+                        title=card.locator('h3').bounding_box()
+                        self.assertGreater(title['y'],media['y']+media['height'])
+                    expect(p.locator('#credentials h2')).to_have_css('animation-name','none')
+                    p.close()

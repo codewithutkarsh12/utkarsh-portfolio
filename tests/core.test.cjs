@@ -65,3 +65,12 @@ test('Chapter keyboard wrap, swipe, vertical scroll, cancel and motion pause',()
  assert.equal(link.href,'#education');
  assert.equal(q('.graduations').style['--bearing'],'0deg');
 });
+test('Attendance example recalculates both range endpoints',()=>{
+ const q=fixture(), input=q('#missed');
+ for(const [value,percent,needed] of [[0,'72.0',6],[2,'69.2',12],[6,'64.3',24]]){
+   input.value=value;
+   input.fire('input');
+   assert.equal(q('#scenario-result').textContent,value+' missed · '+percent+'% projected');
+   assert.equal(q('#recovery').textContent,'Attend the next '+needed+' classes to reach 75%.');
+ }
+});

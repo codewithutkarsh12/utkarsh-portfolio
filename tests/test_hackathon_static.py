@@ -17,5 +17,8 @@ class HackathonStatic(unittest.TestCase):
         self.assertIn('not the deployed Next.js application',self.section)
     def test_screenshot_slots_are_honest(self):
         self.assertEqual(self.section.count('data-screenshot-slot='),2)
-        self.assertIn('Screenshot files awaiting attachment',self.section)
-        self.assertNotIn('<img',self.section)
+        self.assertNotIn('Screenshot files awaiting attachment',self.section)
+        self.assertEqual(self.section.count('<img'),2)
+        for name in ('faculty-mobile.png','faculty-desktop.png'):
+            self.assertIn('src="assets/'+name+'"',self.section)
+            self.assertTrue((ROOT/'assets'/name).is_file())

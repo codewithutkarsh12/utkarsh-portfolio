@@ -66,6 +66,19 @@
   reduced.addEventListener('change',schedule);
   new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
   turn(0);
+  const missed = q('#missed');
+  if (missed) {
+    const update = () => {
+      const count = Number(missed.value);
+      const total = 50 + count;
+      const needed = Math.max(0, Math.ceil((75 * total - 3600) / 25));
+      q('#scenario-result').textContent = count + ' missed · ' + (3600 / total).toFixed(1) + '% projected';
+      q('#recovery').textContent = 'Attend the next ' + needed + ' classes to reach 75%.';
+    };
+    missed.disabled = false;
+    missed.addEventListener('input',update);
+    update();
+  }
   const panel = q('#original'), zoom = q('#zoom'), frame = q('.viewport');
   const open = q('.enlarge'), original = q('.badge-print img');
   if (!panel.showModal) return;
@@ -76,22 +89,32 @@
     frame.classList.toggle('actual', actual);
     frame.scrollTop = frame.scrollLeft = 0;
   }
-  open.addEventListener('click', () => {
-    if (!frame.firstChild) {
-      const img = original.cloneNode();
-      img.loading = 'eager';
-      img.addEventListener('error', () => {
-        frame.textContent = 'Image unavailable. Close this preview to use the Claude Academy verification link.';
-        zoom.hidden = true;
-      });
-      frame.append(img);
-    }
+  let trigger = open;
+  function preview(source, from) {
+    trigger = from;
+    const img = source.cloneNode();
+    zoom.hidden = false;
+    img.loading = 'eager';
+    img.addEventListener('error', () => {
+      if (frame.firstChild !== img) return;
+      frame.textContent = source === original
+        ? 'Image unavailable. Close this preview to use the Claude Academy verification link.'
+        : 'Screenshot unavailable. Close this preview and try again.';
+      zoom.hidden = true;
+    });
+    frame.textContent = '';
+    frame.append(img);
     resize(false);
     panel.showModal();
-  });
+  }
+  open.addEventListener('click', () => preview(original,open));
+  document.querySelectorAll('.capture').forEach(a=>a.addEventListener('click',e=>{
+    e.preventDefault();
+    preview(a.querySelector('img'),a);
+  }));
   zoom.addEventListener('click', () => resize(!frame.classList.contains('actual')));
   q('#dismiss').addEventListener('click', () => panel.close());
-  panel.addEventListener('close', () => open.focus());
+  panel.addEventListener('close', () => trigger.focus());
   const badgeLink = q('.badge-print');
   if (badgeLink.protocol === 'data:') badgeLink.addEventListener('click', e => {
     e.preventDefault();
