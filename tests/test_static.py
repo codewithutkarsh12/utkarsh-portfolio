@@ -124,6 +124,8 @@ class StaticReleaseTests(unittest.TestCase):
         for p in (ROOT / 'assets').rglob('*'):
             self.assertFalse(p.is_symlink(), str(p))
             if p.is_file():
+                if p.name in {'OFL-Syne.txt','OFL-DMSans.txt','Syne.woff','DM-Regular.woff','DM-Bold.woff'}:
+                    continue
                 self.assertIn(p.suffix.lower(), {'.css', '.js', '.png', '.jpg', '.jpeg', '.svg', '.pdf', '.webp'})
 
     def test_sitemap_and_robots_share_canonical(self):

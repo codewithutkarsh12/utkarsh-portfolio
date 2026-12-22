@@ -28,5 +28,28 @@ if('IntersectionObserver'in window){
 }
 function cancel(){if(!enabled()){animations.forEach(a=>a.cancel());animations.clear();}}
 reduced.addEventListener('change',cancel);new MutationObserver(cancel).observe(root,{attributes:true,attributeFilter:['data-motion']});
-document.addEventListener('click',event=>{const el=event.target.closest('button:not(:disabled),a.btn,.project-links a,.hackathon-links a,.latest-link');if(!el||!enabled()||typeof el.animate!=='function')return;animations.get(el)?.cancel();const a=el.animate([{boxShadow:'0 0 0 0 transparent'},{boxShadow:'0 0 0 3px var(--accent)',offset:.25},{boxShadow:'0 0 0 7px transparent'}],{duration:340,easing:'ease-out'});animations.set(el,a);const clean=()=>{if(animations.get(el)===a)animations.delete(el);};a.onfinish=clean;a.oncancel=clean;});
+// AUTO lab press and elastic recipes, reduced travel for navigation.
+function labFrames(primary){
+ return primary ? [
+  {transform:'none'},
+  {transform:'translateY(3px) scale(.976)',offset:.35},
+  {transform:'translateY(3px) scale(.976)',offset:.50},
+  {transform:'none'}
+ ] : [
+  {transform:'none'},
+  {transform:'scale(1.022,.966)',offset:.30},
+  {transform:'scale(.982,1.018)',offset:.65},
+  {transform:'none'}
+ ];
+}
+document.addEventListener('click',event=>{
+ const el=event.target.closest('button:not(:disabled),a.btn,.nav-cta,.hero-actions a,.project-links a,.hackathon-links a,.latest-link');
+ if(!el||!enabled()||typeof el.animate!=='function')return;
+ animations.get(el)?.cancel();
+ const primary=el.matches('.btn,.nav-cta');
+ const a=el.animate(labFrames(primary),{duration:primary?235:310,easing:'ease-out'});
+ animations.set(el,a);
+ const clean=()=>{if(animations.get(el)===a)animations.delete(el);};
+ a.onfinish=clean;a.oncancel=clean;
+});
 });})();

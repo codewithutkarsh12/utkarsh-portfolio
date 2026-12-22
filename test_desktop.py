@@ -53,3 +53,20 @@ class Desktop(unittest.TestCase):
                         self.assertGreater(title['y'],media['y']+media['height'])
                     expect(p.locator('#credentials h2')).to_have_css('animation-name','none')
                     p.close()
+
+    def test_prism_pair_and_fonts(self):
+        for w in (320,390,768,801,1024,1440,1920,2560):
+            with self.subTest(width=w):
+                p=self.page(w,reduced_motion='reduce')
+                p.goto(self.url)
+                p.evaluate('document.fonts.ready')
+                self.assertTrue(p.evaluate("""()=>['800 40px Syne','400 16px DM','700 16px DM'].every(f=>document.fonts.check(f))"""))
+                self.assertTrue(p.locator('h1').evaluate('e=>e.scrollWidth<=e.clientWidth+1'))
+                for selector in ('.award-pair .certificate-gallery','#projects .project'):
+                    boxes=[e.bounding_box() for e in p.locator(selector).all()[:2]]
+                    if w>800:
+                        self.assertAlmostEqual(boxes[0]['y'],boxes[1]['y'],delta=1)
+                        self.assertGreater(boxes[1]['x'],boxes[0]['x'])
+                    else:
+                        self.assertGreater(boxes[1]['y'],boxes[0]['y'])
+                p.close()
